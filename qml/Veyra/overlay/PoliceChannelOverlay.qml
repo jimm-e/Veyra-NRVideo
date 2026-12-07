@@ -32,6 +32,235 @@ Item {
     property real bottomInset: 0    // Optional extra inset (e.g., transport bar)
     property bool reducedMotion: false
 
+    // The app sets Qt.uiLanguage from the resolved interface preference.
+    // Only presentation strings are localized; native facts and keys stay intact.
+    readonly property bool englishHud: {
+        const language = String(Qt.uiLanguage || "")
+        if (language.length) return /^en(?:[-_]|$)/i.test(language)
+        // Stock 2.2.5 uses a separate QQmlEngine with no uiLanguage.
+        // Its application-wide catalog is still available. Re-evaluate
+        // on the existing presentation clock without introducing a timer.
+        const clock = currentTimeSec
+        return qsTranslate("SettingsPage", "界面语言") === "Interface language"
+    }
+    readonly property var policeGlossary: ({
+        "999分钟前": "999m ago",
+        "59秒前": "59s ago",
+        "1分钟前": "1m ago",
+        "刚刚": "Now",
+        "分钟前": "m ago",
+        "秒前": "s ago",
+        "警方掌握的外观": "Suspect description",
+        "身份已确认": "Identity confirmed",
+        "警员目视": "Officer sighting",
+        "目击来电": "Witness call",
+        "监控录像": "CCTV footage",
+        "追踪器": "Tracker",
+        "警员": "Officer",
+        "来电": "Caller",
+        "监控": "CCTV",
+        "追踪": "Tracker",
+        "报告目视": "Visual confirmed",
+        "恢复目视": "Visual regained",
+        "失去目视": "Visual lost",
+        "接到报案": "Report received",
+        "疑似发现": "Possible sighting",
+        "各单位撤回": "All units stand down",
+        "搜索通报": "Search update",
+        "末次：": "Last: ",
+        "继续搜索": "Search ongoing",
+        "已下达搜索指令": "Search ordered",
+        "已下达撤回指令": "Stand-down ordered",
+        "区域警戒 · 特征已知": "Area alert · Description known",
+        "区域警戒 · 特征未知": "Area alert · Description unknown",
+        "未激活": "Inactive",
+        "正在响应": "Responding",
+        "信号丢失（旧通报）": "Signal lost (old report)",
+        "信号恢复（旧通报）": "Signal restored (old report)",
+        "追踪信号（旧通报）": "Tracker signal (old report)",
+        "追踪信号已丢失": "Tracker signal lost",
+        "追踪信号已恢复": "Tracker signal restored",
+        "追踪信号正常": "Tracker signal active",
+        "徒步": "On foot",
+        "未知车辆": "Unknown vehicle",
+        "上装": "Top",
+        "下装": "Bottom",
+        "全身": "Outfit",
+        "头部": "Headwear",
+        "嫌犯 A": "Suspect A",
+        "嫌犯 B": "Suspect B",
+        "嫌犯": "Suspect",
+        "嫌疑人": "Suspect",
+        "已知外貌": "Appearance known",
+        "警力部署点": "Deployment site",
+        "已知位置": "Known location",
+        "移动": "Movement",
+        "载具": "Vehicle",
+        "⑂ 嫌犯分头行动": "⑂ Suspects split up",
+        "◈ 多名嫌犯": "◈ Multiple suspects",
+        "◈ 身份已确认": "◈ Identity confirmed",
+        "调度中心": "Dispatch",
+        "空中支援": "Air support",
+        "警频": "Police radio",
+        "暂定": "Provisional",
+        "路障": "Roadblock",
+        "支援": "Support",
+        "路障待部署": "Roadblock pending",
+        "路障已设置": "Roadblock set",
+        "警力": "Police units",
+        "特警": "SWAT",
+        "战术单位": "Tactical units",
+        "空中单位": "Air units",
+        "急救": "EMS",
+        "消防": "Fire department",
+        "警犬单位": "K-9 units",
+        "增援": "Backup",
+        "国安局": "NOOSE",
+        "海岸警卫队": "Coast Guard",
+        "坦克支援": "Tank support",
+        "绳降单位": "Rappel units",
+        "水上单位": "Marine units",
+        "军方增援": "Military backup",
+        "已请求增援": "Backup requested",
+        "已请求航空搜索": "Air search requested",
+        "已请求急救": "EMS requested",
+        "空中支援请求": "Air support requested",
+        "已请求特警": "SWAT requested",
+        "已请求国安局支援": "NOOSE support requested",
+        "路障部署中": "Roadblock deploying",
+        "路障部署指令": "Roadblock ordered",
+        "空中单位暂不可用": "Air units temporarily unavailable",
+        "空中单位返航": "Air units returning",
+        "空中单位返回加油": "Air units returning to refuel",
+        "空中单位加油中": "Air units refueling",
+        "空中单位前往加油": "Air units heading to refuel",
+        "空中单位燃油不足": "Air units low on fuel",
+        "公路路障已设置": "Highway roadblock set",
+        "匝道路障已设置": "Ramp roadblock set",
+        "路口路障已设置": "Intersection roadblock set",
+        "出口路障已设置": "Exit roadblock set",
+        "横向路障已设置": "Cross-road roadblock set",
+        "前方路障已设置": "Roadblock set ahead",
+        "单位": "Unit",
+        "警情": "Police incident",
+        "警员倒地": "Officer down",
+        "警员受伤": "Officer injured",
+        "警员死亡": "Officer killed",
+        "可能携带武器": "Possibly armed",
+        "重武装嫌犯": "Heavily armed suspect",
+        "武装嫌犯": "Armed suspect",
+        "确认持械": "Armed confirmed",
+        "多名嫌犯已分开": "Suspects split up",
+        "多名嫌犯": "Multiple suspects",
+        "杰森·杜瓦尔": "Jason Duval",
+        "露西娅·卡米诺斯": "Lucia Caminos",
+        "杰森": "Jason",
+        "露西娅": "Lucia",
+        "追踪器信号中断": "Tracker signal interrupted",
+        "收到追踪器通报": "Tracker report received",
+        "摩托车": "Motorcycle",
+        "自行车": "Bicycle",
+        "航空器": "Aircraft",
+        "船只": "Boat",
+        "降落伞": "Parachute",
+        "游泳": "Swimming",
+        "列车": "Train",
+        "空中移动": "Airborne",
+        "警车": "Police car",
+        "夹克": "Jacket",
+        "棒球帽": "Baseball cap",
+        "染料包墨迹": "Dye-pack stains",
+        "短发": "Short hair",
+        "棕色": "Brown",
+        "红色": "Red",
+        "经典跑车": "Classic sports car",
+        "跑车": "Sports car",
+        "空中一号": "Air 1",
+        "空中二号": "Air 2",
+        "空中三号": "Air 3",
+        "准许脱离追捕": "Disengagement authorized",
+        "停止行动": "Stand down",
+        "撤回": "Stand down",
+        "返航": "Return to base",
+        "急救单位": "EMS units",
+        "蓝色上衣": "Blue shirt",
+        "上衣": "Shirt",
+        "红色跑车": "Red sports car",
+        "警用车辆": "Police vehicle",
+        "白人男性": "White male",
+        "健壮": "Muscular",
+        "可能持械": "Possibly armed",
+        "身高已通报": "Height reported",
+        "战术背心": "Tactical vest",
+        "紧身裤": "Leggings",
+        "海滩停车场": "Beach parking lot",
+        "路口": "Intersection",
+        "冒险家女妖": "Bravado Banshee",
+        "部署点": "Deployment site",
+        "历史位置": "Previous location",
+        "衣物归属不明": "Clothing attribution unknown",
+        "未归属": "Unattributed",
+        "空中一号奉命返航": "Air 1 ordered to return to base",
+        "空中单位奉命停止行动": "Air units ordered to stand down"
+    })
+    readonly property var nativeDisplayTranslations: displayedStatus && displayedStatus.displayTranslations || ({})
+
+    function translatePoliceText(english, value, glossary, verifiedTranslations) {
+        const s = String(value == null ? "" : value)
+        if (!english || !s) return s
+        if (Object.prototype.hasOwnProperty.call(glossary,s)) return glossary[s]
+        if (verifiedTranslations && Object.prototype.hasOwnProperty.call(verifiedTranslations,s)) return String(verifiedTranslations[s])
+        if (s.startsWith("可能：")) return "Possible: " + translatePoliceText(english,s.slice(3),glossary,verifiedTranslations)
+        if (s.startsWith("疑似")) return "Possible: " + translatePoliceText(english,s.slice(2),glossary,verifiedTranslations)
+        if (s.startsWith("可能")) return "Possible: " + translatePoliceText(english,s.slice(2),glossary,verifiedTranslations)
+        if (s.indexOf(" · ") >= 0) return s.split(" · ").map(part => translatePoliceText(english,part,glossary,verifiedTranslations)).join(" · ")
+        const stages = {"已到场":" on scene","撤离中":" withdrawing","已撤离":" withdrawn","在途":" en route","不可用":" unavailable","部署中":" deploying","支援通报":" support report","通报":" report"}
+        for (const suffix of Object.keys(stages)) {
+            if (s.endsWith(suffix) && s.length > suffix.length) {
+                let unit = s.slice(0,-suffix.length), prefix = ""
+                if (unit.startsWith("部分")) { prefix = "Some "; unit = unit.slice(2) }
+                else if (unit.startsWith("单个")) { prefix = "One "; unit = unit.slice(2) }
+                return prefix + translatePoliceText(english,unit,glossary,verifiedTranslations) + stages[suffix]
+            }
+        }
+        if (s.startsWith("等待")) return "Awaiting " + translatePoliceText(english,s.slice(2),glossary,verifiedTranslations)
+        const order = s.match(/^(.+?)(获准|申请|奉命)(撤回|返航|停止行动)$/)
+        if (order) return translatePoliceText(english,order[1],glossary,verifiedTranslations) + " — " +
+            ({"获准":"authorized","申请":"requested","奉命":"ordered"}[order[2]]) + " to " +
+            (order[3] === "返航" ? "return to base" : "stand down")
+        return s
+    }
+
+    function locationDisplay(english, fact, glossary, verifiedTranslations) {
+        if (!fact) return ""
+        if (english && fact.placeLabelEn && !/[\u3400-\u9fff]/.test(fact.placeLabelEn)) {
+            const possible = String(fact.place || "").startsWith("可能") || String(fact.place || "").startsWith("疑似")
+            return (possible ? "Possible: " : "") + String(fact.placeLabelEn)
+        }
+        return translatePoliceText(english,fact.place,glossary,verifiedTranslations)
+    }
+
+    function garmentDisplay(english, part, glossary, verifiedTranslations) {
+        const original = String(part.type || "")
+        if (!english) return original
+        const key = String(part.typeKey || "")
+        if (key && !/[\u3400-\u9fff]/.test(key)) {
+            const possible = original.startsWith("可能") || original.startsWith("疑似")
+            return (possible ? "Possible: " : "") + key.charAt(0).toUpperCase() + key.slice(1)
+        }
+        return translatePoliceText(english,original,glossary,verifiedTranslations)
+    }
+
+    function localized(value) {
+        return translatePoliceText(englishHud,value,policeGlossary,nativeDisplayTranslations)
+    }
+    function localizedLocation(fact) {
+        return locationDisplay(englishHud,fact,policeGlossary,nativeDisplayTranslations)
+    }
+    function localizedGarment(part) {
+        return garmentDisplay(englishHud,part,policeGlossary,nativeDisplayTranslations)
+    }
+
     // --- 2. Coexistence with Veyra GameSub & native GTA subtitles ----------
     // Matches Veyra's GameSubPosition: "belowOfficial" | "aboveOfficial" | "top" | "none"
     property string gameSubPosition: "belowOfficial"
@@ -261,8 +490,8 @@ Item {
     readonly property real chipHeight: Math.ceil(metaMetrics.height) + 6
     readonly property real smallBadgeHeight: Math.ceil(smallMetaMetrics.height) + 4
     // Reserve the full seconds/minutes range before the first clock tick.
-    readonly property real ageColumnWidth: Math.ceil(ageMetrics.advanceWidth("999分钟前"))
-    readonly property real chipAgeColumnWidth: Math.ceil(Math.max(ageMetrics.advanceWidth("59秒前"), ageMetrics.advanceWidth("1分钟前")))
+    readonly property real ageColumnWidth: Math.ceil(ageMetrics.advanceWidth(localized("999分钟前")))
+    readonly property real chipAgeColumnWidth: Math.ceil(Math.max(ageMetrics.advanceWidth(localized("59秒前")), ageMetrics.advanceWidth(localized("1分钟前"))))
     FontMetrics { id: metaMetrics; font.family: root.uiFont; font.pixelSize: root.pxMeta; font.weight: Font.Medium }
     FontMetrics { id: supportMetrics; font.family: root.uiFont; font.pixelSize: root.pxMeta; font.weight: Font.Medium }
     FontMetrics { id: smallMetaMetrics; font.family: root.uiFont; font.pixelSize: Math.max(11,root.pxMeta-1); font.weight: Font.Medium }
@@ -360,16 +589,16 @@ Item {
                 primaryStatusUpdatedAt >= 0 ? ageMetrics.advanceWidth(formatAge(primaryStatusUpdatedAt,false)) : 0))
         if (mobilityObj) values.push(factColumns+clothingMetrics.advanceWidth(mobilityLabel))
         if (locationObj) {
-            values.push(factColumns+clothingMetrics.advanceWidth(locationObj.place))
+            values.push(factColumns+clothingMetrics.advanceWidth(localizedLocation(locationObj)))
         }
         if (appearanceColumns.length || threatObj) {
-            values.push(metaMetrics.advanceWidth("警方掌握的外观")+14+2*Math.max(18,
-                (threatObj ? metaMetrics.advanceWidth(threatObj.label)+12 : 0)
-                +(identityInAppearanceHeader ? smallMetaMetrics.advanceWidth("身份已确认")+17 : 0)))
+            values.push(metaMetrics.advanceWidth(localized("警方掌握的外观"))+14+2*Math.max(18,
+                (threatObj ? metaMetrics.advanceWidth(localized(threatObj.label))+12 : 0)
+                +(identityInAppearanceHeader ? smallMetaMetrics.advanceWidth(localized("身份已确认"))+17 : 0)))
             if (appearanceColumns.length) {
                 const widths = appearanceColumns.map(person => Math.max(
                     metaMetrics.advanceWidth(appearanceSubjectLabel(person)),
-                    ...(person.rows.length ? person.rows.map(row => clothingMetrics.advanceWidth(row.description))
+                    ...(person.rows.length ? person.rows.map(row => clothingMetrics.advanceWidth(localizedGarment({type:row.description,typeKey:row.typeKey})))
                         : [clothingMetrics.advanceWidth(appearanceText(person))])
                 ))
                 values.push(Math.max(...widths)*Math.min(2,widths.length)+(widths.length > 1 ? 24 : 0))
@@ -886,9 +1115,9 @@ Item {
         const a = ageSec(updatedAt)
         if (a < 0) return ""
         const s = Math.floor(a)
-        if (s < 1) return "刚刚"
-        if (s >= 60) return Math.floor(s / 60) + "分钟前"
-        return s + "秒前"
+        if (s < 1) return localized("刚刚")
+        if (s >= 60) return Math.floor(s / 60) + localized("分钟前")
+        return s + localized("秒前")
     }
 
     function ageInk(updatedAt) {
@@ -918,20 +1147,20 @@ Item {
 
     function sourceLabel(src) {
         switch (src) {
-        case "officer": return "警员目视"
-        case "witness": return "目击来电"
-        case "cctv":    return "监控录像"
-        case "tracker": return "追踪器"
+        case "officer": return localized("警员目视")
+        case "witness": return localized("目击来电")
+        case "cctv":    return localized("监控录像")
+        case "tracker": return localized("追踪器")
         default:        return ""
         }
     }
 
     function sourceShortLabel(src) {
         switch (src) {
-        case "officer": return "警员"
-        case "witness": return "来电"
-        case "cctv":    return "监控"
-        case "tracker": return "追踪"
+        case "officer": return localized("警员")
+        case "witness": return localized("来电")
+        case "cctv":    return localized("监控")
+        case "tracker": return localized("追踪")
         default:        return ""
         }
     }
@@ -954,22 +1183,22 @@ Item {
     readonly property string visualIconState: wantedHeat ? "reported" : visualState
     readonly property string visualStateLabel: {
         switch (visualState) {
-        case "visual": return "报告目视"
-        case "regained": return "恢复目视"
-        case "lost": return "失去目视"
-        case "reported": return "接到报案"
-        case "suspected": return "疑似发现"
+        case "visual": return localized("报告目视")
+        case "regained": return localized("恢复目视")
+        case "lost": return localized("失去目视")
+        case "reported": return localized("接到报案")
+        case "suspected": return localized("疑似发现")
         default: return visualObj && visualObj.detail ? String(visualObj.detail)
-                       : searchObj ? (isStandDown ? "各单位撤回" : "搜索通报") : ""
+                       : searchObj ? (isStandDown ? localized("各单位撤回") : localized("搜索通报")) : ""
         }
     }
-    readonly property string visualHeadline: visualStale ? "末次：" + visualStateLabel : visualStateLabel
+    readonly property string visualHeadline: visualStale ? localized("末次：") + visualStateLabel : visualStateLabel
     readonly property string searchLabel: {
         if (!searchObj) return ""
         switch (searchObj.state) {
-        case "active": return "继续搜索"
-        case "ordered": return "已下达搜索指令"
-        case "standdown": return "已下达撤回指令"
+        case "active": return localized("继续搜索")
+        case "ordered": return localized("已下达搜索指令")
+        case "standdown": return localized("已下达撤回指令")
         default: return searchObj.label || ""
         }
     }
@@ -981,9 +1210,9 @@ Item {
     readonly property real primaryStatusUpdatedAt: wantedStyleObj && (wantedHeat || !visualObj)
         ? wantedStyleObj.updatedAt : visualObj ? visualObj.updatedAt : -1
     readonly property string headerLabel: wantedHeat
-        ? (wantedDisplayState === "heat_known" ? "区域警戒 · 特征已知" : "区域警戒 · 特征未知")
+        ? (wantedDisplayState === "heat_known" ? localized("区域警戒 · 特征已知") : localized("区域警戒 · 特征未知"))
         : visualHeadline + (mergeSearch ? " · " + searchLabel : "") || (wantedStyleObj
-            ? wantedDisplayState === "reported" ? "接到报案" : wantedDisplayState === "inactive" ? "未激活" : "正在响应" : "")
+            ? wantedDisplayState === "reported" ? localized("接到报案") : wantedDisplayState === "inactive" ? localized("未激活") : localized("正在响应") : "")
 
     readonly property var trackerObj: displayedStatus && displayedStatus.tracker && displayedStatus.tracker.state
                                        ? reportedFact(displayedStatus.tracker) : null
@@ -992,9 +1221,9 @@ Item {
     readonly property bool trackerMuted: trackerLost || trackerStale
     readonly property bool trackerHasNewLoc: trackerObj !== null && trackerObj.hasNewLocation === true
     readonly property string trackerLabel: trackerStale
-        ? (trackerLost ? "信号丢失（旧通报）" : trackerObj.state === "restored" ? "信号恢复（旧通报）" : "追踪信号（旧通报）")
+        ? (trackerLost ? localized("信号丢失（旧通报）") : trackerObj.state === "restored" ? localized("信号恢复（旧通报）") : localized("追踪信号（旧通报）"))
         : trackerObj ? String(trackerObj.label ||
-        (trackerLost ? "追踪信号已丢失" : trackerObj.state === "restored" ? "追踪信号已恢复" : "追踪信号正常")) : ""
+        (trackerLost ? localized("追踪信号已丢失") : trackerObj.state === "restored" ? localized("追踪信号已恢复") : localized("追踪信号正常"))) : ""
     function locationForDisplay(value) {
         if (!value) return null
         const fact = value.displayLocation !== undefined ? value.displayLocation : value.location
@@ -1027,8 +1256,8 @@ Item {
     readonly property var mobilityObj: displayedStatus && displayedStatus.mobility && (displayedStatus.mobility.description || displayedStatus.mobility.mode)
                                         ? reportedFact(displayedStatus.mobility) : null
     function mobilityText(fact) {
-        return fact ? String(fact.description || fact.model || fact.vehicleClass
-            || (fact.mode === "foot" ? "徒步" : "未知车辆")) : "未知车辆"
+        return fact ? localized(fact.description || fact.model || fact.vehicleClass
+            || (fact.mode === "foot" ? localized("徒步") : localized("未知车辆"))) : localized("未知车辆")
     }
     readonly property string mobilityLabel: mobilityText(mobilityObj)
     readonly property var appearanceItems: {
@@ -1043,7 +1272,7 @@ Item {
     // Kept for existing single-report callers; all rendering uses the list.
     readonly property var appearanceObj: appearanceItems.length > 0 ? appearanceItems[0] : null
     readonly property var clothingRows: {
-        const rows = [], labels = {top: "上装", bottom: "下装", fullBody: "全身", headgear: "头部"}
+        const rows = [], labels = {top: localized("上装"), bottom: localized("下装"), fullBody: localized("全身"), headgear: localized("头部")}
         for (const person of (displayedStatus && displayedStatus.clothing || [])) {
             const parts = person.parts || {}
             // A full outfit occupies the torso/legs region. A newer separate
@@ -1055,7 +1284,7 @@ Item {
                 const part = person.parts ? person.parts[key] : null
                 if (!part || !part.description || reportedFact(part) === null) continue
                 rows.push({part: key, label: labels[key], subjectId: person.subjectId,
-                    description: String(part.type || ""), colorKey: part.colorKey || "",
+                    description: String(part.type || ""), typeKey: part.typeKey || "", colorKey: part.colorKey || "",
                     colorLabel: part.colorLabel || "", updatedAt: part.updatedAt})
             }
         }
@@ -1095,18 +1324,18 @@ Item {
         return Qt.rgba(color.r*level,color.g*level,color.b*level,1)
     }
     function appearanceSubjectLabel(item) {
-        if (item.identityConfirmed === true && String(item.name || "").trim()) return String(item.name)
+        if (item.identityConfirmed === true && String(item.name || "").trim()) return localized(item.name)
         switch (item.subjectId) {
-        case "suspect_a": return "嫌犯 A"
-        case "suspect_b": return "嫌犯 B"
-        case "suspect_single": return "嫌犯"
-        default: return "嫌疑人"
+        case "suspect_a": return localized("嫌犯 A")
+        case "suspect_b": return localized("嫌犯 B")
+        case "suspect_single": return localized("嫌犯")
+        default: return localized("嫌疑人")
         }
     }
     function appearanceText(item) {
-        const parts = [String(item.description || ""),String(item.marking || "")]
+        const parts = [localized(item.description || ""),localized(item.marking || "")]
             .filter((text,index,array) => text && array.indexOf(text) === index)
-        return parts.join(" · ") || (item.known === true ? "已知外貌" : "")
+        return parts.join(" · ") || (item.known === true ? localized("已知外貌") : "")
     }
     readonly property var threatObj: displayedStatus && displayedStatus.threat && displayedStatus.threat.label
                                       ? reportedFact(displayedStatus.threat) : null
@@ -1117,7 +1346,7 @@ Item {
         : ["destination", "departure_location", "passed", "incident"].indexOf(locationObj.role) >= 0 ? locationObj.role
         : locationObj.source === "tracker" ? "tracker"
         : locationObj.source === "cctv" ? "cctv" : isVisualLost ? "last" : "reported"
-    readonly property string locationLabel: locationObj && locationObj.kind === "deployment" ? "警力部署点" : "已知位置"
+    readonly property string locationLabel: locationObj && locationObj.kind === "deployment" ? localized("警力部署点") : localized("已知位置")
     readonly property bool locationIsLastSeen: locationKind === "last"
     readonly property bool freshSensorLocation: locationObj !== null && isFreshEnough(locationObj.updatedAt)
         && (locationKind === "tracker" || locationKind === "cctv")
@@ -1171,6 +1400,9 @@ Item {
         }
     }
     function stageLabel(item) {
+        return localized(rawStageLabel(item))
+    }
+    function rawStageLabel(item) {
         const unit = item.unit || "支援"
         const phase = supportPhase(item.stage,unit,item.direction)
         // Roadblocks are set rather than arriving as a responding unit.
@@ -1487,8 +1719,8 @@ Item {
                                                   ? (captionStable + captionDraft) : captionFallback
     readonly property string captionSourceText: (caption && caption.sourceText) ? String(caption.sourceText) : ""
     readonly property string captionSpeakerRole: captionRole(caption)
-    readonly property string captionSpeakerLabel: captionSpeakerRole === "dispatcher" ? "调度中心"
-        : captionSpeakerRole === "officer" ? "警员" : captionSpeakerRole === "air_dispatch" ? "空中支援" : "警频"
+    readonly property string captionSpeakerLabel: captionSpeakerRole === "dispatcher" ? localized("调度中心")
+        : captionSpeakerRole === "officer" ? localized("警员") : captionSpeakerRole === "air_dispatch" ? localized("空中支援") : localized("警频")
     readonly property bool captionShowEnglish: (showSourceText || caption && caption.showEnglish === true) && captionSourceText.length > 0
     readonly property string captionIdentity: caption ? String(caption.identity || "") + "|" + captionDisplayPlain : ""
 
@@ -1816,7 +2048,7 @@ Item {
                                     }
                                     HudText {
                                         Layout.fillWidth: true
-                                        text: root.mergeSearch ? "搜索通报" : root.searchLabel
+                                        text: root.mergeSearch ? root.localized("搜索通报") : root.searchLabel
                                             horizontalAlignment: Text.AlignHCenter
                                         color: root.searchObj ? root.factValueInk(root.searchObj.updatedAt, false) : root.cInkSecondary
                                         font.pixelSize: root.pxMeta
@@ -1879,7 +2111,7 @@ Item {
                                         HudText {
                                             objectName: "policeMobilityLabel"
                                             Layout.alignment: Qt.AlignVCenter
-                                            text: (mobilityBlock.presented && mobilityBlock.presented.mode === "foot") ? "移动" : "载具"
+                                            text: (mobilityBlock.presented && mobilityBlock.presented.mode === "foot") ? root.localized("移动") : root.localized("载具")
                                             horizontalAlignment: Text.AlignHCenter
                                             color: root.cInkMuted
                                             font.pixelSize: root.pxMeta
@@ -1933,7 +2165,7 @@ Item {
                                             text: root.mobilityText(mobilityBlock.presented)
                                             horizontalAlignment: Text.AlignHCenter
                                             Accessible.name: root.mobilityText(mobilityBlock.presented) + (mobilityBlock.presented && mobilityBlock.presented.colorLabel
-                                                ? "，" + mobilityBlock.presented.colorLabel : "")
+                                                ? (root.englishHud ? ", " : "，") + root.localized(mobilityBlock.presented.colorLabel) : "")
                                             objectName: "policeMobilityValue"
                                             Layout.minimumWidth: 0
                                             Layout.alignment: Qt.AlignVCenter
@@ -1985,7 +2217,7 @@ Item {
                                         HudText {
                                             objectName: "policeLocationLabel"
                                             Layout.alignment: Qt.AlignVCenter
-                                            text: locationBlock.presented ? (locationBlock.presented.kind === "deployment" ? "警力部署点" : "已知位置") : ""
+                                            text: locationBlock.presented ? (locationBlock.presented.kind === "deployment" ? root.localized("警力部署点") : root.localized("已知位置")) : ""
                                             horizontalAlignment: Text.AlignHCenter
                                             color: root.locationAccent
                                             font.pixelSize: root.pxMeta
@@ -2028,7 +2260,7 @@ Item {
                                             Layout.minimumWidth: 0
                                             Layout.alignment: Qt.AlignVCenter
                                             Layout.fillWidth: true
-                                            text: locationBlock.presented ? String(locationBlock.presented.place) : ""
+                                            text: root.localizedLocation(locationBlock.presented)
                                             color: locationBlock.presented ? root.factValueInk(locationBlock.presented.updatedAt, false) : root.cInkPrimary
                                             font.family: root.uiFont
                                             font.pixelSize: root.pxBody
@@ -2086,7 +2318,7 @@ Item {
                                             width: Math.max(0,parent.width-2*Math.max(18,appearanceBadges.width)-14)
                                             elide: Text.ElideRight
                                             objectName: "policeAppearanceHeading"
-                                            text: "警方掌握的外观"
+                                            text: root.localized("警方掌握的外观")
                                             horizontalAlignment: Text.AlignHCenter
                                             color: root.cInkMuted
                                             font.pixelSize: root.pxMeta
@@ -2118,7 +2350,7 @@ Item {
                                                     id: threatText
                                                     objectName: "policeThreatLabel"
                                                     anchors.centerIn: parent
-                                                    text: threatPresence.content ? String(threatPresence.content.label) : ""
+                                                    text: threatPresence.content ? root.localized(threatPresence.content.label) : ""
                                                     color: threatPresence.content ? root.factValueInk(threatPresence.content.updatedAt,false) : root.cInkSecondary
                                                     font.pixelSize: root.pxMeta
                                                 }
@@ -2137,8 +2369,8 @@ Item {
                                                     id: identityText
                                                     objectName: "policeIdentityLabel"
                                                     anchors.centerIn: parent
-                                                    text: root.suspectsObj ? String(root.suspectsObj.label || "身份已确认")
-                                                        : "身份已确认"
+                                                    text: root.suspectsObj ? root.localized(root.suspectsObj.label || "身份已确认")
+                                                        : root.localized("身份已确认")
                                                     color: root.cInkSecondary
                                                     font.pixelSize: Math.max(11, root.pxMeta - 1)
                                                 }
@@ -2260,7 +2492,7 @@ Item {
                                                                     width: parent.width
                                                                     height: parent.height
                                                                     verticalAlignment: Text.AlignVCenter
-                                                                    text: garmentPresence.content ? garmentPresence.content.description : ""
+                                                                    text: garmentPresence.content ? root.localizedGarment({type:garmentPresence.content.description,typeKey:garmentPresence.content.typeKey}) : ""
                                                                     horizontalAlignment: Text.AlignHCenter
                                                                     elide: Text.ElideRight; wrapMode: Text.NoWrap
                                                                     inkKey: "clothing:"+garment.subjectId+":"+garment.partKey
@@ -2315,11 +2547,11 @@ Item {
                                             anchors.centerIn: parent
                                             text: {
                                                 if (!root.suspectsObj) return ""
-                                                if (root.suspectsObj.label) return String(root.suspectsObj.label)
+                                                if (root.suspectsObj.label) return root.localized(root.suspectsObj.label)
                                                 switch (root.suspectsObj.state) {
-                                                case "split":      return "⑂ 嫌犯分头行动"
-                                                case "multiple":   return "◈ 多名嫌犯"
-                                                case "identified": return "◈ 身份已确认"
+                                                case "split":      return root.localized("⑂ 嫌犯分头行动")
+                                                case "multiple":   return root.localized("◈ 多名嫌犯")
+                                                case "identified": return root.localized("◈ 身份已确认")
                                                 default:           return ""
                                                 }
                                             }
@@ -2574,7 +2806,7 @@ Item {
 
                             HudText {
                                 visible: true
-                                text: majorPresence.content && majorPresence.content.unit === "路障" ? "路障" : "支援"
+                                text: root.localized(majorPresence.content && majorPresence.content.unit === "路障" ? "路障" : "支援")
                                 color: majorEventCard.isCritical ? root.cInkSecondary : root.cInkSecondary
                                 font.pixelSize: Math.max(11, root.pxMeta - 1)
                             }
@@ -2745,9 +2977,9 @@ Item {
         property real frameWidthTarget: minWidth
         property real frameHeightTarget: 32
         property bool instantSize: true
-        readonly property string badgeText: presented.label || ""
+        readonly property string badgeText: root.localized(presented.label || "")
         readonly property int horizontalPadding: 12
-        readonly property real badgeReserve: Math.ceil(Math.max(speakerMetrics.advanceWidth("调度中心"),speakerMetrics.advanceWidth("空中支援")))+24
+        readonly property real badgeReserve: Math.ceil(Math.max(speakerMetrics.advanceWidth(root.localized("调度中心")),speakerMetrics.advanceWidth(root.localized("空中支援"))))+24
         readonly property color channelInk: presented.role === "dispatcher" ? "#E9E0C6"
             : presented.role === "officer" ? "#91B6DF" : presented.role === "air_dispatch" ? "#7FC7D0" : "#BEC4CA"
         FontMetrics { id: speakerMetrics; font.family: root.uiFont; font.pixelSize: Math.max(11,root.pxMeta-1); font.weight: Font.Medium }
@@ -2895,6 +3127,7 @@ Item {
         Connections {
             target: root
             function onShowSourceTextChanged() { Qt.callLater(plate.receiveCaption) }
+            function onEnglishHudChanged() { Qt.callLater(plate.fitWidth) }
             function onUiFontChanged() { Qt.callLater(plate.fitWidth) }
             function onEnglishFontChanged() { Qt.callLater(plate.fitWidth) }
             function onReducedMotionChanged() {
@@ -3040,7 +3273,7 @@ Item {
                         anchors.top: channelBadge.bottom
                         anchors.topMargin: 2
                         anchors.horizontalCenter: channelBadge.horizontalCenter
-                        text: "暂定"
+                        text: root.localized("暂定")
                         color: root.cInkMuted
                         font.pixelSize: 11
                     }

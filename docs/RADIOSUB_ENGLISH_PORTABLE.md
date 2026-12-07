@@ -1,0 +1,7 @@
+# Full 2.2.5 RadioSub English HUD portable
+
+The official upstream NVIDIA/AMD RadioSub archives are the donor. The packager verifies the official SHA256SUMS.txt for both raw ZIP volumes and the reconstructed ZIP. It replaces only the GameSub HUD QML and two Python metadata modules. All other archive members, including Veyra.exe, app/veyra_qml_ui.exe, Qt, GPU runtimes, subtitle resources, native recognition libraries and update trust files are copied without modification. The archive is validated and split into 1800 MiB volumes, with SHA256SUMS.txt and BUILD-INFO.json.
+
+Use Actions → Windows build (reproducible) → Run workflow → localization/english-police-hud → NVIDIA or AMD. The full portable artifact is generated only by an explicit workflow dispatch on this fork. Extract the artifact ZIP, then extract .001 with all volumes together. Start Veyra.exe from the new portable root. Existing personal preferences are not copied automatically; retain a backup of your current installation. The official executable is retained because the reproducible CI build compiles out some optional features. GameSub or application updates may replace the localized files.
+
+Local alternative: from the source checkout, run python scripts/ci/assemble-radiosub.py --flavor NVIDIA --source-dir C:/Downloads/Veyra --output C:/Downloads/Veyra-English with the original .001, .002 and SHA256SUMS.txt present. Use AMD for that variant. A new output directory is required; existing downloads and installations are not overwritten.

@@ -177,6 +177,59 @@ def _clean(value, transform):
     return value
 
 
+def native_display_translations(reports, snapshot):
+    """Provide only unambiguous, verified native English display values.
+
+    This is a presentation-only lookup over the existing accepted reports.
+    It does not modify a fact, a parameter, a confidence or any matching key.
+    """
+    candidates = {}
+
+    def add(zh, en):
+        if isinstance(zh, str) and isinstance(en, str) and zh and en and zh != en:
+            candidates.setdefault(zh, set()).add(en)
+
+    def visit(row):
+        if not isinstance(row, dict):
+            return
+        if row.get("value_basis") in PARAMETER_BASES:
+            zh, en = row.get("value_zh"), row.get("value_en")
+            add(zh, en)
+            if zh and en and isinstance(zh, str) and isinstance(en, str):
+                add(_clean(zh, "vehicle_name"), _clean(en, "vehicle_name"))
+        for child in row.get("children", []):
+            visit(child)
+
+    for report in reports:
+        if report.get("confirmed"):
+            for row in report.get("parameters", []):
+                visit(row)
+
+    # Send only terms used by the current HUD, rather than the entire history.
+    visible = set()
+    fields = {"label", "place", "description", "marking", "name", "type",
+              "model", "vehicleClass", "movementDetail", "modifier", "era", "colorLabel"}
+
+    def collect(value):
+        if isinstance(value, dict):
+            for key, child in value.items():
+                if key == "lastReport" or key.startswith("_"):
+                    continue
+                if key in fields and isinstance(child, str):
+                    text = re.sub(r"^(?:可能：|可能|疑似)", "", child)
+                    visible.add(text)
+                    visible.update(text.split(" · "))
+                elif isinstance(child, (dict, list)):
+                    collect(child)
+        elif isinstance(value, list):
+            for item in value:
+                collect(item)
+
+    collect(snapshot)
+    return {zh: next(iter(en)) for zh, en in candidates.items()
+            if zh in visible and len(en) == 1}
+
+
 def bind_value(spec, parameters):
     if isinstance(spec, list):
         return [bind_value(x, parameters) for x in spec]

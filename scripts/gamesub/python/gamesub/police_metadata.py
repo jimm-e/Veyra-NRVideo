@@ -14,7 +14,7 @@ import sqlite3
 from .police_clothing import clothing_update, merge_clothing
 from .police_support import support_update
 from .police_semantics import normalize_reviewed_effects
-from .police_ui_metadata import annotation_is_accepted, common_effects, apply_reviewed_effects, project_display_location
+from .police_ui_metadata import annotation_is_accepted, common_effects, apply_reviewed_effects, project_display_location, native_display_translations
 
 
 VERIFIED = {'verified_event', 'verified_speech_context', 'verified_grammar_no_event_id'}
@@ -543,6 +543,9 @@ class PoliceState:
             for part in person.get('parts',{}).values():
                 qualify(part,'type')
                 qualify(part,'description')
+        translations = native_display_translations((item[3] for item in self._history), result)
+        if translations:
+            result['displayTranslations'] = translations
         return result
 
 
