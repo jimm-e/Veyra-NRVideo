@@ -5,9 +5,9 @@ import unittest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("QT_QUICK_BACKEND", "software")
-from PySide6.QtCore import QUrl
+from PySide6.QtCore import QUrl, QTranslator
 from PySide6.QtGui import QGuiApplication
-from PySide6.QtQml import QQmlApplicationEngine
+from PySide6.QtQml import QQmlApplicationEngine, QQmlComponent, QQmlEngine
 from PySide6.QtTest import QTest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -45,6 +45,40 @@ Display.PoliceChannelOverlay {
             QTest.qWait(50)
             self.assertEqual(tuple(hud.property(key) for key in keys), expected[language])
             self.assertEqual(hud.property("currentTimeSec"), 102)
+        engine.deleteLater()
+
+    def test_stock_portable_render_engine(self):
+        class Catalog(QTranslator):
+            def isEmpty(self):
+                return False
+
+            def translate(self, context, sourceText, disambiguation=None, n=-1):
+                return "Interface language" if sourceText == "界面语言" else ""
+
+        engine = QQmlEngine()
+        engine.setUiLanguage("")
+        component = QQmlComponent(engine)
+        component.setData(b'''import QtQuick
+import "overlay" as Display
+Display.PoliceChannelOverlay {
+    width: 1920; height: 1080; reducedMotion: true; currentTimeSec: 100
+    property string testSourceText: sourceLabel("officer")
+}''', QUrl.fromLocalFile(str(ROOT / "qml/Veyra/PortablePoliceLocalizationTest.qml")))
+        hud = component.create()
+        self.assertIsNotNone(hud, component.errorString())
+        self.assertEqual(hud.property("testSourceText"), "警员目视")
+        translator = Catalog()
+        try:
+            self.assertTrue(self.app.installTranslator(translator))
+            hud.setProperty("currentTimeSec", 101)
+            QTest.qWait(50)
+            self.assertEqual(hud.property("testSourceText"), "Officer sighting")
+        finally:
+            self.app.removeTranslator(translator)
+        hud.setProperty("currentTimeSec", 102)
+        QTest.qWait(50)
+        self.assertEqual(hud.property("testSourceText"), "警员目视")
+        hud.deleteLater()
         engine.deleteLater()
 
 

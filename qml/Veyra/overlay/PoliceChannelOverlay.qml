@@ -34,7 +34,15 @@ Item {
 
     // The app sets Qt.uiLanguage from the resolved interface preference.
     // Only presentation strings are localized; native facts and keys stay intact.
-    readonly property bool englishHud: /^en(?:[-_]|$)/i.test(Qt.uiLanguage || "")
+    readonly property bool englishHud: {
+        const language = String(Qt.uiLanguage || "")
+        if (language.length) return /^en(?:[-_]|$)/i.test(language)
+        // Stock 2.2.5 uses a separate QQmlEngine with no uiLanguage.
+        // Its application-wide catalog is still available. Re-evaluate
+        // on the existing presentation clock without introducing a timer.
+        const clock = currentTimeSec
+        return qsTranslate("SettingsPage", "界面语言") === "Interface language"
+    }
     readonly property var policeGlossary: ({
         "999分钟前": "999m ago",
         "59秒前": "59s ago",
@@ -173,7 +181,27 @@ Item {
         "准许脱离追捕": "Disengagement authorized",
         "停止行动": "Stand down",
         "撤回": "Stand down",
-        "返航": "Return to base"
+        "返航": "Return to base",
+        "急救单位": "EMS units",
+        "蓝色上衣": "Blue shirt",
+        "上衣": "Shirt",
+        "红色跑车": "Red sports car",
+        "警用车辆": "Police vehicle",
+        "白人男性": "White male",
+        "健壮": "Muscular",
+        "可能持械": "Possibly armed",
+        "身高已通报": "Height reported",
+        "战术背心": "Tactical vest",
+        "紧身裤": "Leggings",
+        "海滩停车场": "Beach parking lot",
+        "路口": "Intersection",
+        "冒险家女妖": "Bravado Banshee",
+        "部署点": "Deployment site",
+        "历史位置": "Previous location",
+        "衣物归属不明": "Clothing attribution unknown",
+        "未归属": "Unattributed",
+        "空中一号奉命返航": "Air 1 ordered to return to base",
+        "空中单位奉命停止行动": "Air units ordered to stand down"
     })
     readonly property var nativeDisplayTranslations: displayedStatus && displayedStatus.displayTranslations || ({})
 

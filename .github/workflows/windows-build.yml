@@ -11,6 +11,13 @@ name: Windows build (reproducible)
 
 on:
   workflow_dispatch:
+    inputs:
+      flavor:
+        description: Full RadioSub GPU package
+        type: choice
+        options: [NVIDIA, AMD]
+        default: NVIDIA
+        required: true
   push:
     # Branch pushes run only when the CI files change; version tags always run
     # (GitHub does not apply path filters to tag pushes).
@@ -57,8 +64,34 @@ jobs:
         env:
           PYTHONPATH: scripts/gamesub/python
         run: python -m unittest discover -s scripts/gamesub/tests -p test_police_display_translations.py -v
+      - name: Test full RadioSub archive assembly
+        run: python scripts/ci/test_assemble_radiosub.py -v
       - name: Check live police HUD language switching
         run: python tests/qml/test_police_localization.py
+
+  full-radiosub-portable:
+    needs: police-localization
+    if: github.repository == 'jimm-e/Veyra-NRVideo' && github.event_name == 'workflow_dispatch'
+    runs-on: windows-2022
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Verify official split ZIP and assemble full portable
+        env:
+          GPU_FLAVOR: ${{ inputs.flavor || 'NVIDIA' }}
+        run: python scripts/ci/assemble-radiosub.py --flavor $env:GPU_FLAVOR --output "$env:RUNNER_TEMP/radiosub-output" --commit $env:GITHUB_SHA
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Veyra-2.2.5-RadioSub-English-${{ inputs.flavor || 'NVIDIA' }}
+          path: ${{ runner.temp }}/radiosub-output
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
 
   build:
     runs-on: windows-2022
