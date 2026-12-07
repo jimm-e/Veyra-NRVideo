@@ -39,7 +39,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: windows-build-${{ github.ref }}
+  group: windows-build-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 env:
@@ -94,6 +94,9 @@ jobs:
           retention-days: 7
 
   build:
+    # The full RadioSub package retains the official binary. Do not run an
+    # unrelated reduced source build on manual fork packaging requests.
+    if: github.repository != 'jimm-e/Veyra-NRVideo' || github.event_name != 'workflow_dispatch'
     runs-on: windows-2022
     timeout-minutes: 300
     permissions:

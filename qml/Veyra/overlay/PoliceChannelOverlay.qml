@@ -205,42 +205,42 @@ Item {
     })
     readonly property var nativeDisplayTranslations: displayedStatus && displayedStatus.displayTranslations || ({})
 
-    function translatePoliceText(english, value, glossary, native) {
+    function translatePoliceText(english, value, glossary, verifiedTranslations) {
         const s = String(value == null ? "" : value)
         if (!english || !s) return s
         if (Object.prototype.hasOwnProperty.call(glossary,s)) return glossary[s]
-        if (native && Object.prototype.hasOwnProperty.call(native,s)) return String(native[s])
-        if (s.startsWith("可能：")) return "Possible: " + translatePoliceText(english,s.slice(3),glossary,native)
-        if (s.startsWith("疑似")) return "Possible: " + translatePoliceText(english,s.slice(2),glossary,native)
-        if (s.startsWith("可能")) return "Possible: " + translatePoliceText(english,s.slice(2),glossary,native)
-        if (s.indexOf(" · ") >= 0) return s.split(" · ").map(part => translatePoliceText(english,part,glossary,native)).join(" · ")
+        if (verifiedTranslations && Object.prototype.hasOwnProperty.call(verifiedTranslations,s)) return String(verifiedTranslations[s])
+        if (s.startsWith("可能：")) return "Possible: " + translatePoliceText(english,s.slice(3),glossary,verifiedTranslations)
+        if (s.startsWith("疑似")) return "Possible: " + translatePoliceText(english,s.slice(2),glossary,verifiedTranslations)
+        if (s.startsWith("可能")) return "Possible: " + translatePoliceText(english,s.slice(2),glossary,verifiedTranslations)
+        if (s.indexOf(" · ") >= 0) return s.split(" · ").map(part => translatePoliceText(english,part,glossary,verifiedTranslations)).join(" · ")
         const stages = {"已到场":" on scene","撤离中":" withdrawing","已撤离":" withdrawn","在途":" en route","不可用":" unavailable","部署中":" deploying","支援通报":" support report","通报":" report"}
         for (const suffix of Object.keys(stages)) {
             if (s.endsWith(suffix) && s.length > suffix.length) {
                 let unit = s.slice(0,-suffix.length), prefix = ""
                 if (unit.startsWith("部分")) { prefix = "Some "; unit = unit.slice(2) }
                 else if (unit.startsWith("单个")) { prefix = "One "; unit = unit.slice(2) }
-                return prefix + translatePoliceText(english,unit,glossary,native) + stages[suffix]
+                return prefix + translatePoliceText(english,unit,glossary,verifiedTranslations) + stages[suffix]
             }
         }
-        if (s.startsWith("等待")) return "Awaiting " + translatePoliceText(english,s.slice(2),glossary,native)
+        if (s.startsWith("等待")) return "Awaiting " + translatePoliceText(english,s.slice(2),glossary,verifiedTranslations)
         const order = s.match(/^(.+?)(获准|申请|奉命)(撤回|返航|停止行动)$/)
-        if (order) return translatePoliceText(english,order[1],glossary,native) + " — " +
+        if (order) return translatePoliceText(english,order[1],glossary,verifiedTranslations) + " — " +
             ({"获准":"authorized","申请":"requested","奉命":"ordered"}[order[2]]) + " to " +
             (order[3] === "返航" ? "return to base" : "stand down")
         return s
     }
 
-    function locationDisplay(english, fact, glossary, native) {
+    function locationDisplay(english, fact, glossary, verifiedTranslations) {
         if (!fact) return ""
         if (english && fact.placeLabelEn && !/[\u3400-\u9fff]/.test(fact.placeLabelEn)) {
             const possible = String(fact.place || "").startsWith("可能") || String(fact.place || "").startsWith("疑似")
             return (possible ? "Possible: " : "") + String(fact.placeLabelEn)
         }
-        return translatePoliceText(english,fact.place,glossary,native)
+        return translatePoliceText(english,fact.place,glossary,verifiedTranslations)
     }
 
-    function garmentDisplay(english, part, glossary, native) {
+    function garmentDisplay(english, part, glossary, verifiedTranslations) {
         const original = String(part.type || "")
         if (!english) return original
         const key = String(part.typeKey || "")
@@ -248,7 +248,7 @@ Item {
             const possible = original.startsWith("可能") || original.startsWith("疑似")
             return (possible ? "Possible: " : "") + key.charAt(0).toUpperCase() + key.slice(1)
         }
-        return translatePoliceText(english,original,glossary,native)
+        return translatePoliceText(english,original,glossary,verifiedTranslations)
     }
 
     function localized(value) {

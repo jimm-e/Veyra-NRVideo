@@ -21,7 +21,8 @@ class PoliceLocalizationTest(unittest.TestCase):
     def test_language_switch(self):
         engine = QQmlApplicationEngine()
         engine.setUiLanguage("zh-CN")
-        engine.loadData(b'''import QtQuick
+        component = QQmlComponent(engine)
+        component.setData(b'''import QtQuick
 import "overlay" as Display
 Display.PoliceChannelOverlay {
     width: 1920; height: 1080; reducedMotion: true; currentTimeSec: 102
@@ -32,8 +33,8 @@ Display.PoliceChannelOverlay {
     property string locationText: localizedLocation({place:"\\u67d0\\u5730",placeLabelEn:"Example Park"})
     property string threatText: localized("\\u8b66\\u5458\\u5012\\u5730")
 }''', QUrl.fromLocalFile(str(ROOT / "qml/Veyra/PoliceLocalizationTest.qml")))
-        self.assertTrue(engine.rootObjects())
-        hud = engine.rootObjects()[0]
+        hud = component.create()
+        self.assertIsNotNone(hud, component.errorString())
         expected = {
             "zh-CN": ("2秒前", "警员目视", "战术单位已到场", "某地", "警员倒地", "调度中心"),
             "en": ("2s ago", "Officer sighting", "Tactical units on scene", "Example Park", "Officer down", "Dispatch"),
@@ -45,6 +46,7 @@ Display.PoliceChannelOverlay {
             QTest.qWait(50)
             self.assertEqual(tuple(hud.property(key) for key in keys), expected[language])
             self.assertEqual(hud.property("currentTimeSec"), 102)
+        hud.deleteLater()
         engine.deleteLater()
 
     def test_stock_portable_render_engine(self):
